@@ -28,7 +28,7 @@
 	# header معمولی قبل از پاسخ upstream اجرا می‌شود (هدر دوبل می‌شد).
 	@fbStaticOther {
 		path /public/static/*
-		not path /public/static/assets/* /public/static/fonts/*
+		not path /public/static/assets/* /public/static/fonts/* /public/static/loginIcon /public/static/favicon.svg /public/static/favicon.png
 	}
 	@fbAssets path /public/static/assets/*
 	@fbFonts path /public/static/fonts/*
@@ -43,6 +43,13 @@
 	header @fbFonts {
 		defer
 		Cache-Control "public, max-age=2592000"
+	}
+
+	# لوگو/فاویکون برند سریع‌تر عوض شوند (۵ دقیقه به‌جای یک هفته)
+	@fbBrand path /public/static/loginIcon /public/static/favicon.svg /public/static/favicon.png
+	header @fbBrand {
+		defer
+		Cache-Control "public, max-age=300"
 	}
 
 	# مسیرهای عمومی برای لینک‌های اشتراک (بدون نیاز به لاگین)

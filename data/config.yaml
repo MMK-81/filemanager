@@ -1,4 +1,11 @@
-﻿server:
+﻿frontend:
+  name: "Dark Family"
+  loginIcon: /home/filebrowser/data/branding/darkfamily-logo.png
+  favicon: /home/filebrowser/data/branding/darkfamily-logo.png
+  styling:
+    customCSS: /home/filebrowser/data/branding/darkfamily.css
+
+server:
   cacheDir: /home/filebrowser/data/tmp
 
   sources:
@@ -10,28 +17,26 @@
         defaultEnabled: true
         createUserDir: true
 
-    # ۲) پوشه‌ی مشترک بین همه‌ی کاربران
+    # ۲) پوشه‌ی مشترک/عمومی بین همه‌ی کاربران
     - path: /data/shared
       name: "مشترک"
       config:
         defaultEnabled: true
 
-    # ۳) (اختیاری) دسترسی ادمین به همه‌ی پوشه‌های شخصی.
-    #     توجه: این مسیر روی /data/users و /data/shared قرار می‌گیرد و باعث
-    #     ایندکس تکراری می‌شود. فقط اگر لازم است از پنل مدیریت همه را ببینید
-    #     از کامنت خارج کنید و در Users → admin این source را به admin بدهید.
-    # - path: /data
-    #   name: "همه فایل‌ها (مدیر)"
-    #   config:
-    #     defaultEnabled: false
+    # ۳) فیلم و سریال — ۲ گیگابایت اختصاصی، برای همه‌ی کاربران
+    #    همین پوشه به WatchSync (watch.darkfamily.ir) وصل است.
+    - path: /data/media
+      name: "فیلم و سریال"
+      config:
+        defaultEnabled: true
 
 auth:
   adminUsername: admin
   methods:
     password:
       enabled: true
-      signup: true       # open registration enabled
-      minLength: 10
+      signup: true       # ثبت‌نام آزاد روشن است
+      minLength: 8
 
 http:
   port: 80

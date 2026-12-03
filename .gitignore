@@ -14,6 +14,11 @@ files/users/*
 !files/users/.gitkeep
 files/shared/*
 !files/shared/README.txt
+files/media/*
+!files/media/.gitkeep
+
+# Loopback volume images (2/4/2 GB) — created on the server, never committed
+volumes/
 
 # Editor / OS noise
 .vscode/

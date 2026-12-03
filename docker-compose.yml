@@ -11,7 +11,8 @@ services:
       # FILEBROWSER_TOTP_SECRET: ${TOTP_SECRET}
     volumes:
       - ./data:/home/filebrowser/data
-      # تمام فایلها (پوشههای کاربران + مشترک) روی یک فایل سیستم ۱۰ گیگابایتی مشترک است.
+      # سه volume جدا زیر ./files mount می‌شوند (۲ گیگ شخصی + ۴ گیگ مشترک + ۲ گیگ فیلم و سریال).
+      # کل استخر ۸ گیگابایت است و فایل‌های loop آن در ./volumes قرار دارند (fstab).
       - ./files:/data
     # هیچ پورتی روی هاست باز نمی‌شود؛ فقط Caddy از شبکه‌ی داخلی به آن وصل می‌شود.
 

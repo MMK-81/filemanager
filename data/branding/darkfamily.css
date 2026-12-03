@@ -1,0 +1,50 @@
+/* ============================================================
+   Dark Family — FileBrowser branding
+   Only the login card is restyled; the rest of the UI keeps
+   its normal layout. Loaded via frontend.styling.customCSS.
+   ============================================================ */
+
+/* Logo: rounded badge instead of the stock folder icon */
+#login .login-icon {
+  width: 7em;
+  height: 7em;
+  border-radius: 1.35em;
+  object-fit: cover;
+  background: #000;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45),
+              0 0 0 1px rgba(255, 255, 255, 0.10) inset;
+}
+
+/* Keep the brand block compact and centered */
+#login .login-brand.brand-text {
+  padding: 0.85em 1em 1em;
+  line-height: 1.2;
+}
+
+/* "Dark Family" */
+#login .login-brand.brand-text h3 {
+  margin: 0;
+  font-size: 1.35em;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--textPrimary);
+}
+
+/* "Files Browser" under the name */
+#login .login-brand.brand-text h3::after {
+  content: "Files Browser";
+  display: block;
+  margin-top: 0.32em;
+  font-size: 0.58em;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--textSecondary);
+}
+
+/* Slightly tighter form spacing on small screens */
+@media (max-height: 640px) {
+  #login .login-icon {
+    width: 5.5em;
+    height: 5.5em;
+  }
+}

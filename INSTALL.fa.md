@@ -238,9 +238,36 @@ https://files.example.com
 docker compose logs filebrowser 2>&1 | grep -i "initial admin password"
 ```
 
-بعد از ورود باید در پنل کنار هم دو فضا ببینید: **«پوشه من»** و **«مشترک»**.
+بعد از ورود باید در پنل کنار هم سه فضا ببینید: **«پوشه من»**، **«مشترک»** و **«فیلم و سریال»**.
 
 **تست سریع سلامت:** در «پوشه من» یک فایل کوچک آپلود کنید، سپس یک فایل در «مشترک» بگذارید. اگر آپلود خطا داد، بخش عیب‌یابی مورد «آپلود ناموفق».
+
+### تقسیم فضای ۸ گیگابایتی (۲ / ۴ / ۲)
+
+کل فضا یک استخر ۸ گیگابایتی است که به سه volume جدا تقسیم شده و مجموع آن‌ها دقیقاً ۸ گیگ است:
+
+| فضا | حجم | فایل ایمیج | mount |
+|---|---|---|---|
+| پوشه من (همهٔ کاربران) | ۲ GB | `volumes/personal.img` | `/opt/filemanager/files/users` |
+| مشترک | ۴ GB | `volumes/shared.img` | `/opt/filemanager/files/shared` |
+| فیلم و سریال | ۲ GB | `volumes/media.img` | `/opt/filemanager/files/media` |
+
+- هر سه ext4 روی loop هستند و در `/etc/fstab` با `nofail` ثبت شده‌اند (بعد از ری‌استارت خودکار mount می‌شوند).
+- حجم «قابل استفاده» هر کدام کمی کمتر از عدد اسمی است (متادیتای ext4)؛ `df -h` همان را نشان می‌دهد.
+- پر شدن هر فضا فقط همان فضا را متوقف می‌کند؛ بقیه سالماند.
+- sourceهای پنل: `/data/users` («پوشه من»)، `/data/shared` («مشترک») و `/data/media` («فیلم و سریال»). source کلی `/data` وجود ندارد تا کاربر نتواند خارج از سهمیه بنویسد.
+
+بررسی:
+
+```bash
+df -h /opt/filemanager/files/users /opt/filemanager/files/shared /opt/filemanager/files/media
+mount | grep /opt/filemanager/files
+```
+
+> پوشهٔ «فیلم و سریال» به سرویس `watch.darkfamily.ir` هم وصل است؛ فایل‌های ویدیویی
+> آن حداکثر یک دقیقه بعد در بخش **Media library** آن سایت ظاهر و قابل پخش می‌شوند
+> (جزئیات در `watchsync/README.fa.md`).
+
 
 ---
 
@@ -255,7 +282,7 @@ cd /opt/filemanager
 
 از پنل هم می‌شود: **Settings → User management → Add user** (نام، رمز، ادمین بودن، و sourceهای مجاز).
 
-بررسی جداسازی: در یک پنجره‌ی ناشناس (Incognito) با `ali` وارد شوید — باید فقط «پوشه من» (خالی) و «مشترک» را ببیند و فایل‌های کاربران دیگر را نبیند.
+بررسی جداسازی: در یک پنجره‌ی ناشناس (Incognito) با `ali` وارد شوید — باید فقط «پوشه من» (خالی)، «مشترک» و «فیلم و سریال» را ببیند و فایل‌های کاربران دیگر را نبیند.
 
 تغییر رمز یک کاربر = همان دستور با همان نام کاربری. حذف کاربر: **User management → Delete** (فایل‌هایش روی دیسک می‌مانند).
 
@@ -304,7 +331,7 @@ rclone ls files:
 
 ## گام ۱۲ — کارهای بعد از نصب
 
-**دیدن همه‌ی پوشه‌های شخصی توسط ادمین (اختیاری):** در `data/config.yaml` source سوم (کامنت‌شده) را از کامنت خارج کنید، `docker compose restart filebrowser`، بعد در User management برای `admin` آن source را فعال کنید. توجه: ایندکس تکراری می‌شود.
+**دیدن همه‌ی پوشه‌های شخصی توسط ادمین:** در این نصب source جداگانه‌ای برای `/data` تعریف نشده (تا کاربر نتواند خارج از سهمیه بنویسد). کاربران `admin` و `kashi` هر سه source را می‌بینند و می‌توانند از User management بقیهٔ کاربران را مدیریت کنند.
 
 **برداشتن رمز ادمین از `.env` (تا رمز پنل پایدار بماند):**
 
@@ -330,6 +357,21 @@ auth:
 ```
 
 بعد `docker compose restart filebrowser`. (عوض‌کردن این کلید بعداً، 2FA همه را باطل می‌کند.)
+
+**برندینگ صفحه‌ی ورود (لوگوی Dark Family):**
+
+فایل‌های برندینگ در `data/branding/` هستند و از طریق `data/config.yaml` به FileBrowser معرفی می‌شوند:
+
+```yaml
+frontend:
+  name: "Dark Family"
+  loginIcon: /home/filebrowser/data/branding/darkfamily-logo.png
+  favicon: /home/filebrowser/data/branding/darkfamily-logo.png
+  styling:
+    customCSS: /home/filebrowser/data/branding/darkfamily.css
+```
+
+`darkfamily.css` فقط کارت ورود را تغییر می‌دهد: لوگو به‌شکل نشانِ گردگوشه بالای کارت می‌آید، «Dark Family» زیر آن و «Files Browser» زیر نام نمایش داده می‌شود. برای عوض‌کردن لوگو، PNG جدید را جای `darkfamily-logo.png` بگذارید (مالکیت `1000:1000` و مجوز `644`) و `docker compose restart filebrowser` بزنید. کش لوگو/فاویکون در Caddy روی ۵ دقیقه تنظیم شده است.
 
 **تغییر دامنه:**
 
